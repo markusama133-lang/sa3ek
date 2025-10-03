@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sa3rak — مقارنة أسعار السلع التموينية</title>
+  <style>
+    /* ---------- Basic ---------- */
+    :root{
+      --bg:#f2f6fa;
+      --primary:#3498db;
+      --accent:#2ecc71;
+      --card:#ffffff;
+      --muted:#777;
+      --header-gradient: linear-gradient(90deg, #3498db 0%, #2ecc71 100%);
+      --shadow: 0 6px 18px rgba(0,0,0,0.08);
+      --radius: 12px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Cairo", "Tahoma", Arial, sans-serif;
+      background:var(--bg);
+      color:#2c3e50;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* ---------- Header ---------- */
+    header{
+      background:var(--header-gradient);
+      color:#fff;
+      padding:14px 24px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .brand .logo{
+      width:42px;
+      height:42px;
+      border-radius:10px;
+      background:rgba(255,255,255,0.12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      font-size:18px;
+      box-shadow: inset 0 -4px 8px rgba(255,255,255,0.03);
+    }
+    .brand h2{margin:0;font-size:18px}
+    nav a{
+      color:rgba(255,255,255,0.95);
+      text-decoration:none;
+      margin-left:18px;
+      font-weight:600;
+      transition:opacity .15s, transform .15s;
+    }
+    nav a:hover{opacity:.9; transform: translateY(-1px)}
+
+    /* ---------- Title ---------- */
+    .page-title{
+      text-align:center;
+      margin:26px 12px;
+      font-size:26px;
+      color:#203645;
+    }
+
+    /* ---------- Container & Grid ---------- */
+    .container{
+      max-width:1100px;
+      margin:0 auto;
+      padding:0 18px 48px;
+    }
+    .items{
+      display:grid;
+      grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+      gap:20px;
+      margin-top:6px;
+    }
+
+    /* ---------- Card ---------- */
+    .item{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      text-align:center;
+      cursor:pointer;
+      box-shadow:var(--shadow);
+      transition: transform .18s ease, box-shadow .18s ease;
+      border: 1px solid rgba(52,152,219,0.06);
+    }
+    .item:hover{
+      transform: translateY(-8px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+    }
+    .item img{
+      width:140px;
+      height:140px;
+      object-fit:contain;
+      border-radius:10px;
+      background:linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0.01));
+      margin-bottom:10px;
+      display:block;
+      margin-left:auto;
+      margin-right:auto;
+    }
+    .item h3{
+      margin:8px 0 4px;
+      color:var(--primary);
+      font-size:18px;
+    }
+    .item .meta{
+      display:block;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    /* ---------- Modal ---------- */
+    .modal{
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.55);
+      align-items:center;
+      justify-content:center;
+      z-index:999;
+      padding:20px;
+    }
+    .modal.show{display:flex}
+    .modal-card{
+      width:100%;
+      max-width:720px;
+      background:#fff;
+      border-radius:14px;
+      padding:20px;
+      position:relative;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.25);
+      animation:popup .18s ease;
+    }
+    @keyframes popup{
+      from{opacity:0; transform: translateY(6px) scale(.995)} to{opacity:1; transform:none}
+    }
+    .close{
+      position:absolute;
+      left:14px;
+      top:12px;
+      font-size:20px;
+      color:#555;
+      cursor:pointer;
+    }
+    .modal-head{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+    .modal-head img{width:84px; height:84px; object-fit:contain; border-radius:10px; background:#fafafa; padding:6px; border:1px solid #f0f0f0}
+    .modal-head h3{margin:0; font-size:19px}
+    .modal-head .sub{color:var(--muted); font-size:13px}
+
+    /* table */
+    .prices-table{width:100%; border-collapse:collapse; margin-top:14px; font-size:15px}
+    .prices-table th, .prices-table td{
+      text-align:center;
+      padding:12px 10px;
+      border-bottom:1px solid #f0f0f0;
+    }
+    .prices-table thead th{
+      background:var(--primary);
+      color:#fff;
+      font-weight:700;
+      border-bottom:none;
+    }
+    .prices-table tbody tr.highlight{background:#e6f9e8; font-weight:700}
+    .visit-link{display:inline-block; padding:6px 10px; border-radius:8px; background:rgba(52,152,219,0.06); color:var(--primary); text-decoration:none; font-weight:600}
+    .visit-link:hover{text-decoration:underline}
+
+    /* ---------- Footer ---------- */
+    footer{
+      margin-top:28px;
+      background:#203645;
+      color:#fff;
+      padding:18px 12px;
+      text-align:center;
+    }
+    footer a{color: #2ecc71; text-decoration:none; font-weight:700}
+
+    /* ---------- Responsive tweaks ---------- */
+    @media (max-width:520px){
+      .modal-head{flex-direction:column; align-items:flex-end}
+      .modal-head img{width:84px;height:84px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="logo">GE</div>
+      <h2>Sa3rak</h2>
+    </div>
+    <nav>
+      <a href="#products">Products</a>
+      <a href="#contact">Contact Me</a>
+    </nav>
+  </header>
+
+  <!-- Title -->
+  <div class="page-title">📊 مقارنة أسعار السلع التموينية</div>
+
+  <!-- Main container -->
+  <div class="container">
+    <div class="items" id="products">
+      <!-- Cards -->
+      <div class="item" onclick="openModal('زيت كريستال 1 لتر','OIL','https://i.ibb.co/3pFDGmR/crystal-oil.jpg')">
+        <img src="https://www.qebox.app/qebox/wp-content/uploads/2025/03/sdf-0%D9%A1.png" alt="زيت كريستال">
+        <h3>زيت كريستال</h3>
+        <span class="meta">1 لتر — ماركة معروفة</span>
+      </div>
+
+      <div class="item" onclick="openModal('أرز الضحى 5 كجم','RICE','https://i.ibb.co/N2JgQmT/aldoharice.jpg')">
+        <img src="https://www.qebox.app/qebox/wp-content/uploads/2023/08/%D8%A7%D8%B1%D8%B2-%D8%A7%D9%84%D8%B6%D8%AD%D9%89-51-%D9%83%D9%8A%D9%84%D9%88-01.png" alt="أرز الضحى">
+        <h3>أرز الضحى</h3>
+        <span class="meta">5 كجم — أرز مصري</span>
+      </div>
+
+      <div class="item" onclick="openModal('سكر الاسرة 1 كجم','SUGAR','https://i.ibb.co/ZT2r2Cq/delta-sugar.jpg')">
+        <img src="https://www.flosscap.net/public/storage/product_category/Webp/Orginal/%D8%B3%D9%83%D8%B1-%D8%A7%D9%84%D8%A7%D8%B3%D8%B1%D8%A9-1-%D9%83%D8%AC%D9%8569.webp" alt="سكر الدلتا">
+        <h3>سكر الاسرة</h3>
+        <span class="meta">1 كجم</span>
+      </div>
+
+      <div class="item" onclick="openModal('لبن جهينة 1 لتر','MILK','https://i.ibb.co/YQNf3nq/juhayna-milk.jpg')">
+        <img src="https://badayamarkets.com/wp-content/uploads/2023/09/ei_1695604462948-removebg-preview.png" alt="لبن جهينة">
+        <h3>لبن جهينة</h3>
+        <span class="meta">1 لتر</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="close" onclick="closeModal()" title="إغلاق">✕</div>
+      <div class="modal-head">
+        <img id="modal-img" src="" alt="product">
+        <div style="text-align:right">
+          <h3 id="modal-title">اسم المنتج</h3>
+          <div class="sub" id="modal-sub">تفاصيل المنتج</div>
+        </div>
+      </div>
+
+      <table class="prices-table" aria-describedby="modal-title">
+        <thead>
+          <tr><th>الهايبرماركت</th><th>السعر (جنيه)</th><th>رابط</th></tr>
+        </thead>
+        <tbody id="price-table">
+          <!-- rows injected by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer id="contact">
+    <div>📩 للتواصل: <a href="mailto:example@email.com">example@email.com</a></div>
+  </footer>
+
+  <!-- ---------- JS (data + modal logic) ---------- -->
+  <script>
+    // تجريبية: بيانات الأسعار وروابط الهايبرماركت
+    const PRICES = {
+      OIL: {
+        "Carrefour": { price: 75.5, url: "https://www.carrefouregypt.com" },
+        "Metro": { price: 74.0, url: "https://www.metro-markets.com" },
+        "Spinneys": { price: 76.0, url: "https://www.spinneys-egypt.com" },
+        "Hyper One": { price: 73.5, url: "https://www.hyperone.com.eg" },
+        "Seoudi": { price: 75.0, url: "https://www.seoudisupermarket.com" }
+      },
+      RICE: {
+        "Carrefour": { price: 220, url: "https://www.carrefouregypt.com" },
+        "Metro": { price: 215, url: "https://www.metro-markets.com" },
+        "Spinneys": { price: 225, url: "https://www.spinneys-egypt.com" },
+        "Hyper One": { price: 219, url: "https://www.hyperone.com.eg" },
+        "Seoudi": { price: 218.5, url: "https://www.seoudisupermarket.com" }
+      },
+      SUGAR: {
+        "Carrefour": { price: 28, url: "https://www.carrefouregypt.com" },
+        "Metro": { price: 27.5, url: "https://www.metro-markets.com" },
+        "Spinneys": { price: 27.9, url: "https://www.spinneys-egypt.com" },
+        "Hyper One": { price: 28, url: "https://www.hyperone.com.eg" },
+        "Seoudi": { price: 27.8, url: "https://www.seoudisupermarket.com" }
+      },
+      MILK: {
+        "Carrefour": { price: 22, url: "https://www.carrefouregypt.com" },
+        "Metro": { price: 21.5, url: "https://www.metro-markets.com" },
+        "Spinneys": { price: 22.2, url: "https://www.spinneys-egypt.com" },
+        "Hyper One": { price: 21.8, url: "https://www.hyperone.com.eg" },
+        "Seoudi": { price: 21.7, url: "https://www.seoudisupermarket.com" }
+      }
+    };
+
+    // فتح المودال وملئ الجدول
+    function openModal(productName, sku, imgUrl) {
+      const modal = document.getElementById('modal');
+      const title = document.getElementById('modal-title');
+      const sub = document.getElementById('modal-sub');
+      const img = document.getElementById('modal-img');
+      const tbody = document.getElementById('price-table');
+
+      title.textContent = productName;
+      sub.textContent = "مقارنة الأسعار بين أكبر 5 هايبرماركت في مصر";
+      img.src = imgUrl;
+      img.alt = productName;
+      tbody.innerHTML = "";
+
+      const data = PRICES[sku];
+      if (!data) {
+        tbody.innerHTML = '<tr><td colspan="3">لا توجد بيانات للسعر الآن</td></tr>';
+      } else {
+        // حساب الأرخص
+        const prices = Object.values(data).map(d => (d.price == null ? Infinity : d.price));
+        const cheapest = Math.min(...prices);
+
+        for (const market in data) {
+          const row = document.createElement('tr');
+          if (data[market].price === cheapest) row.classList.add('highlight');
+
+          const priceCell = data[market].price == null ? 'غير متوفر' : Number(data[market].price).toLocaleString(undefined, {maximumFractionDigits:2});
+          row.innerHTML = `<td>${market}</td>
+                           <td>${priceCell}</td>
+                           <td><a class="visit-link" href="${data[market].url}" target="_blank" rel="noopener">زيارة</a></td>`;
+          tbody.appendChild(row);
+        }
+      }
+
+      modal.classList.add('show');
+      // اغلاق بالمفتاح Esc
+      document.addEventListener('keydown', escClose);
+      // اغلاق بالضغط برة الكارد
+      modal.addEventListener('click', outsideClose);
+    }
+
+    function closeModal(){
+      const modal = document.getElementById('modal');
+      modal.classList.remove('show');
+      document.removeEventListener('keydown', escClose);
+      modal.removeEventListener('click', outsideClose);
+    }
+
+    function escClose(e){
+      if (e.key === "Escape") closeModal();
+    }
+
+    function outsideClose(e){
+      const card = document.querySelector('.modal-card');
+      if (!card.contains(e.target)) closeModal();
+    }
+
+    // لتحسين تجربة الموبايل: توقف تمرير الصفحة عند فتح المودال
+    const observer = new MutationObserver(() => {
+      const modal = document.getElementById('modal');
+      if (modal.classList.contains('show')) document.body.style.overflow = 'hidden';
+      else document.body.style.overflow = '';
+    });
+    observer.observe(document.getElementById('modal'), { attributes: true, attributeFilter: ['class'] });
+  </script>
+</body>
+</html>
